@@ -36,9 +36,10 @@ export default function Page(){
    const heroHeight=sections[0].offsetHeight
    const travel=Math.min(1,Math.max(0,window.scrollY/heroHeight))
    document.documentElement.style.setProperty('--stage-travel',String(travel*travel*(3-2*travel)))
-   const center=innerHeight*.48;let active=1
-   for(const el of sections){if(el.getBoundingClientRect().top<=center)active=Number(el.dataset.index)}
-   const el=sections[active-1],rect=el.getBoundingClientRect(),progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height-innerHeight*.4)))
+   const readingTop=matchMedia('(max-width:480px)').matches ? parseFloat(getComputedStyle(sections[0].parentElement!).paddingTop) : 0
+   const center=readingTop+(innerHeight-readingTop)*.37;let active=1
+   for(const el of sections){if(el.getBoundingClientRect().top<=(readingTop?center:innerHeight*.48))active=Number(el.dataset.index)}
+   const el=sections[active-1],rect=el.getBoundingClientRect(),progress=Math.max(0,Math.min(1,(readingTop-rect.top)/Math.max(1,rect.height-innerHeight*.4)))
    d.sceneProgress=progress
    if(section.current!==active){
     if(active!==4){d.running=false;pedal.current=false;d.rpm=0;d.throttle=0;setRunning(false);setThrottle(0);setRpm(0)}

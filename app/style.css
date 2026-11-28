@@ -9,3 +9,39 @@
 /* Move a stable canvas through the first scroll interval without resizing its WebGL buffer. */
 .stage,.stage:not(.stage-1){top:12svh;height:66svh;transition:none;transform:translateY(calc(2svh * var(--stage-travel,0)))}
 @media(max-width:760px){.stage,.stage:not(.stage-1){--hero-top:max(302px,36svh);top:var(--hero-top);height:clamp(256px,42svh,450px);transform-origin:top center;transform:translateY(calc((57px - var(--hero-top)) * var(--stage-travel,0))) scale(calc(1 - .16 * var(--stage-travel,0)))}}
+
+@media (max-width: 480px) {
+  :root {
+    --mobile-header: calc(57px + env(safe-area-inset-top));
+    --mobile-footer: calc(37px + env(safe-area-inset-bottom));
+    --model-height: clamp(96px, 26svh, 218px);
+    --reading-top: calc(var(--mobile-header) + var(--model-height));
+    scroll-padding-block: var(--reading-top) var(--mobile-footer);
+  }
+  header { height: var(--mobile-header); padding-top: env(safe-area-inset-top); }
+  footer { height: var(--mobile-footer); padding-bottom: env(safe-area-inset-bottom); }
+  .stage, .stage:not(.stage-1) {
+    inset: var(--mobile-header) 0 auto;
+    width: 100%;
+    height: var(--model-height);
+    transform: none;
+    z-index: 6;
+    background: radial-gradient(ellipse at 78% 45%, #292429, #151517 42%, #09090a);
+    opacity: 1;
+    overflow: hidden;
+  }
+  main { padding-block: var(--reading-top) var(--mobile-footer); }
+  .hero, .chapter, .anatomy {
+    min-height: 0;
+    padding: 20px var(--pad) 24px;
+  }
+  .hero-copy { padding-top: 0; }
+  .anatomy .copy { position: relative; top: auto; }
+  .orbit-hint { position: static; margin: 12px 0; }
+  .specstrip { position: static; margin-top: 14px; }
+  .finale { min-height: calc(100svh - var(--reading-top) - var(--mobile-footer)); }
+  .chapter h2 { overflow-wrap: break-word; }
+  .buttons, .chart-read { flex-wrap: wrap; }
+  .ticks button { padding-inline: 2px; }
+  .index-panel { padding-block: max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom)); }
+}
