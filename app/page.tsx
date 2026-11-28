@@ -33,6 +33,9 @@ export default function Page(){
   gsap.registerPlugin(ScrollTrigger)
   const sections=Array.from(document.querySelectorAll<HTMLElement>('main > section'))
   function location(){
+   const heroHeight=sections[0].offsetHeight
+   const travel=Math.min(1,Math.max(0,window.scrollY/heroHeight))
+   document.documentElement.style.setProperty('--stage-travel',String(travel*travel*(3-2*travel)))
    const center=innerHeight*.48;let active=1
    for(const el of sections){if(el.getBoundingClientRect().top<=center)active=Number(el.dataset.index)}
    const el=sections[active-1],rect=el.getBoundingClientRect(),progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height-innerHeight*.4)))
