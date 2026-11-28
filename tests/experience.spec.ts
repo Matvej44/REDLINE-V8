@@ -2,8 +2,8 @@ import {expect,test} from '@playwright/test'
 import {mkdir} from 'node:fs/promises'
 test('explore the engine and operate the test stand',async({page},info)=>{
  const errors:string[]=[]
- page.on('pageerror',err=>errors.push(err.message))
- page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
+ page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)})
+ page.on('console',msg=>{if(msg.type()==='error'){errors.push(msg.text());console.error(msg.text())}})
  await page.emulateMedia({reducedMotion:'reduce'})
  await page.goto('/')
  await expect(page.locator('.live.show canvas')).toBeVisible({timeout:45000})

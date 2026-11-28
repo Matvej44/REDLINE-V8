@@ -60,7 +60,6 @@ export default function EngineStage({drive,ready,fail}:{drive:RefObject<Drive>;r
  },[fail])
  useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update)},[])
  if(!supported)return null
- return <Boundary fail={fail}><Canvas orthographic camera={{position:[6.1,4.45,6.9],zoom:100,near:.01,far:80}} dpr={[1,Math.min(window.devicePixelRatio,1.6)]} performance={{min:.55}} frameloop={visible?'always':'never'} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} onCreated={({gl})=>{gl.setClearColor(0,0);gl.domElement.addEventListener('webglcontextlost',fail,{once:true})}} fallback={<Fallback fail={fail}/>}>
+ return <Boundary fail={fail}><Canvas orthographic camera={{position:[6.1,4.45,6.9],zoom:100,near:.01,far:80}} dpr={[1,Math.min(window.devicePixelRatio,1.6)]} performance={{min:.55}} frameloop={visible?'always':'never'} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} onCreated={({gl})=>{gl.setClearColor(0,0);gl.domElement.addEventListener('webglcontextlost',fail,{once:true})}}>
  <Model drive={drive} ready={ready}/></Canvas></Boundary>
 }
-function Fallback({fail}:{fail:()=>void}){useEffect(fail,[fail]);return null}
