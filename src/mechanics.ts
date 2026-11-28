@@ -18,7 +18,7 @@ export function valveLift(cycle:number,intake:boolean){
   const progress = cycle / Math.PI - (intake ? 2 : 1)
   return progress >= 0 && progress <= 1 ? Math.sin(Math.PI * progress) * .105 : 0
 }
-export const curve = [[800,220],[1800,420],[3000,720],[4200,850],[5200,850],[6200,792],[7000,731],[7600,675],[8500,552]]
+export const curve = [[800,220],[1800,420],[3000,720],[4200,850],[5200,850],[6200,792],[7000,730],[7300,702],[7600,674],[8500,552]]
 export function dyno(rpm:number){
   const i=Math.max(1,curve.findIndex(row=>row[0]>=rpm))
   const [x,y]=curve[i-1], [end,torque]=curve[i]

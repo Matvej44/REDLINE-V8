@@ -114,10 +114,15 @@ export function buildEngine(compact=false){
   batch(timing)
   function update(angle:number,explode:number,cut:boolean){
     for(const {part,origin,offset,skin} of pieces){part.position.copy(origin).addScaledVector(offset,explode);part.visible=!(skin&&cut)}
+    const internalsVisible=cut||explode>.015
+    crank.visible=internalsVisible
     crank.rotation.z=-angle
-    for(const c of cams)c.rotation.z=-angle*.5
+    for(const c of cams){c.visible=internalsVisible;c.rotation.z=-angle*.5}
     for(const d of disks)d.rotation.z=-angle
     for(const {piston,rod,valves,flame,bank,i} of moving){
+      piston.visible=rod.visible=internalsVisible
+      valves.forEach(v=>v.visible=internalsVisible)
+      if(!internalsVisible){flame.visible=false;continue}
       const m=motion(angle,bank,i);piston.position.y=m.height+.35*explode
       rod.position.x=m.lateral;rod.position.y=m.axial;rod.rotation.z=m.tilt
       valves.forEach((v,j)=>v.position.y=1.6-valveLift(m.cycle,j===0))
