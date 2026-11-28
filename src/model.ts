@@ -48,8 +48,17 @@ export function buildEngine(compact=false){
   for(const bank of [-1,1]){
     const side=sub(root);side.rotation.z=-bank*PI/4
     const body=assembly(side,[0,0,0],[bank*.23,.12,0])
-    box(body,[0,.72,0],[.87,1.45,3.53],cast,.11)
-    for(let j=0;j<4;j++)box(body,[0,.4+j*.26,0],[.94,.07,3.62],dark)
+    // A single machined deck with four open bores along each inclined bank.
+    const deck=new T.Shape()
+    const contour=[[-.36,-1.765],[.36,-1.765],[.435,-1.69],[.435,1.69],[.36,1.765],[-.36,1.765],[-.435,1.69],[-.435,-1.69]]
+    contour.forEach(([x,y],j)=>j===0?deck.moveTo(x,y):deck.lineTo(x,y));deck.closePath()
+    stations.forEach(z=>{
+      const bore=new T.Path();bore.absarc(0,-z-bank*.095,.32,0,PI*2,true);deck.holes.push(bore)
+    })
+    const casting=new T.ExtrudeGeometry(deck,{depth:1.39,bevelEnabled:false,curveSegments:compact?8:14})
+    casting.rotateX(-PI/2);shape(body,casting,cast,[0,.05,0])
+    for(const x of [-.445,.445])for(let j=0;j<4;j++)box(body,[x,.4+j*.26,0],[.07,.07,3.49],dark)
+    for(const z of stations){const lip=torus(body,[0,1.451,z+bank*.095],.329,.016,edge);lip.rotation.x=PI/2}
     const head=assembly(side,[0,1.57,0],[0,.69,0])
     box(head,[0,0,0],[1.04,.32,3.64],edge)
     box(head,[0,.09,0],[1.075,.06,3.68],dark)
