@@ -6,3 +6,6 @@
 .cycle-diagram{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .peaks{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 13px;margin-bottom:15px;color:#bfc3c7;font:12px var(--mono)}.peaks b{color:white;font:700 clamp(25px,2.3vw,40px)/1 var(--display)}
 .live,.poster{pointer-events:none}
+/* Move a stable canvas through the first scroll interval without resizing its WebGL buffer. */
+.stage,.stage:not(.stage-1){top:12svh;height:66svh;transition:none;transform:translateY(calc(2svh * var(--stage-travel,0)))}
+@media(max-width:760px){.stage,.stage:not(.stage-1){--hero-top:max(302px,36svh);top:var(--hero-top);height:clamp(256px,42svh,450px);transform-origin:top center;transform:translateY(calc((57px - var(--hero-top)) * var(--stage-travel,0))) scale(calc(1 - .16 * var(--stage-travel,0)))}}

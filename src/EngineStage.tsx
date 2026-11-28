@@ -12,6 +12,7 @@ function Model({drive,ready}:{drive:RefObject<Drive>,ready:()=>void}){
   const small=useMemo(()=>matchMedia('(max-width:700px)').matches,[])
   const engine=useMemo(()=>buildEngine(small),[small])
   const rim=useRef<T.DirectionalLight>(null)
+  const spread=useRef(0),cut=useRef(0),pitch=useRef(0)
   const slowFrames=useRef(0),counter=useRef(0), elapsed=useRef(0), yaw=useRef(0), scale=useRef(1)
   useEffect(()=>{
     const room=new RoomEnvironment()
@@ -28,15 +29,19 @@ function Model({drive,ready}:{drive:RefObject<Drive>,ready:()=>void}){
     const orbit=d.reduced?0:Math.sin(elapsed.current*.17)*.11+d.mouse*.065+d.sceneProgress*.14
     const poses=[0,0,.10,-.56,.2,.15,[.63,-.84,.05][d.material],-.24]
     yaw.current+=((poses[d.scene]||0)+d.drag+orbit-yaw.current)*ease
-    const framing=d.scene===2?1-.29*d.spread:d.scene===6?1.17:1
+    spread.current+=((d.scene===2?d.spread:0)-spread.current)*ease
+    const exposed=d.scene===3||(d.scene===6&&d.material===1)
+    cut.current+=(Number(exposed)-cut.current)*ease
+    pitch.current+=(d.tilt-pitch.current)*ease
+    const framing=(d.scene===6?1.17:1)-.29*spread.current
     scale.current+=(framing-scale.current)*ease
     const s=Math.min(viewport.width/5.52,viewport.height/4.42)*scale.current
     engine.root.scale.setScalar(s)
-    engine.root.rotation.set(d.tilt,yaw.current,0)
+    engine.root.rotation.set(pitch.current,yaw.current,0)
     if(rim.current)rim.current.intensity+=( (d.scene===7?11:4.5)+Math.min(elapsed.current,1.3)-rim.current.intensity)*ease
     engine.root.position.y=.73-s*.69+(d.reduced?0:Math.sin(elapsed.current*1.04)*.035)
     engine.root.position.x=d.scene===4&&d.running&&!d.reduced?Math.sin(d.angle)*.016*(d.rpm/8500):0
-    engine.update(d.angle,d.scene===2?d.spread:0,d.scene===3||(d.scene===6&&d.material===1))
+    engine.update(d.angle,spread.current,cut.current)
     if(++counter.current===2)ready()
     slowFrames.current=dt>.055?slowFrames.current+1:0
     if(slowFrames.current>=3){performance.regress();slowFrames.current=0}

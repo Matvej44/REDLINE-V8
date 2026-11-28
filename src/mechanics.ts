@@ -2,7 +2,7 @@
 export const tau = 2 * Math.PI
 export const crankPhases = [0, Math.PI / 2, -Math.PI / 2, Math.PI]
 export const radius = 0.32
-export const rodLength = 1.04
+export const rodLength = .93
 // Each paired throw serves opposite banks. Choose the power TDC on one of two revolutions.
 const revolution = [[0, 1, 1, 0], [0, 1, 0, 0]]
 export function motion(angle:number, bank:number, station:number) {

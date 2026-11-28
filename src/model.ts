@@ -45,9 +45,11 @@ export function buildEngine(compact=false){
   });batch(crank)
   const moving:{piston:T.Group,rod:T.Group,valves:T.Group[],flame:T.Mesh,bank:number,i:number}[]=[]
   const cams:T.Group[]=[]
+  const liners:T.Group[]=[]
   for(const bank of [-1,1]){
     const side=sub(root);side.rotation.z=-bank*PI/4
-    const body=assembly(side,[0,0,0],[bank*.23,.12,0])
+    const body=assembly(side,[0,0,0],[0,0,0])
+    const liner=sub(side);liners.push(liner)
     // A single machined deck with four open bores along each inclined bank.
     const deck=new T.Shape()
     const contour=[[-.36,-1.765],[.36,-1.765],[.435,-1.69],[.435,1.69],[.36,1.765],[-.36,1.765],[-.435,1.69],[-.435,-1.69]]
@@ -77,6 +79,7 @@ export function buildEngine(compact=false){
     const inlet=assembly(root,[0,0,0],[0,1.50,0])
     stations.forEach((z,i)=>{
       const zz=z+bank*.095
+      shape(liner,new T.CylinderGeometry(.324,.324,.96,step,1,true,PI*.67,PI*.83),cast,[0,.96,zz])
       const piston=sub(side,[0,0,zz])
       cyl(piston,[0,0,0],.305,.29,edge)
       for(let j=0;j<3;j++)cyl(piston,[0,.13-j*.047,0],.312,.019,dark)
@@ -103,7 +106,7 @@ export function buildEngine(compact=false){
     for(let j=0;j<10;j++){const a=j*PI/5;const blade=box(external,[tx+Math.sin(a)*.113,.32+Math.cos(a)*.113,1.348],[.039,.188,.032],edge,.012);blade.rotation.z=-a+.48}
     wheel(external,[tx,.32,1.38],.06,.043,brass)
     line(external,[[tx,.62,1.04],[bank*2.05,1.10,1.02],[bank*1.8,1.43,.87],[bank*1.48,1.51,.85]],.148,edge)
-    batch(external);batch(inlet)
+    batch(external);batch(inlet);batch(liner)
   }
   const plenum=assembly(root,[0,1.99,0],[0,1.55,0])
   box(plenum,[0,0,0],[.73,.32,3.18],black,.14)
@@ -121,9 +124,22 @@ export function buildEngine(compact=false){
   const path:P[]=[[-.28,-.29,0],[-1.37,.94,0],[-1.43,1.21,0],[-1.29,1.39,0],[-1.09,1.41,0],[.07,1.17,0],[1.10,1.41,0],[1.36,1.32,0],[1.45,1.10,0],[1.34,.91,0],[.28,-.29,0],[0,-.41,0],[-.28,-.29,0]]
   for(const dz of [-.06,0,.06])line(timing,path.map(([x,y])=>[x,y,dz]),.039,rubber)
   batch(timing)
-  function update(angle:number,explode:number,cut:boolean){
-    for(const {part,origin,offset,skin} of pieces){part.position.copy(origin).addScaledVector(offset,explode);part.visible=!(skin&&cut)}
-    const internalsVisible=cut||explode>.015
+  const shellFinishes=new Map<T.Material,T.Material>()
+  for(const {part,skin} of pieces){if(skin)part.traverse(obj=>{
+    if(!(obj instanceof T.Mesh))return
+    const source=obj.material
+    if(!shellFinishes.has(source))shellFinishes.set(source,source.clone())
+    obj.material=shellFinishes.get(source)
+  })}
+  function update(angle:number,explode:number,cut:number){
+    for(const material of shellFinishes.values()){
+      material.transparent=cut>.001&&cut<.999
+      material.opacity=1-cut
+      material.depthWrite=!material.transparent
+    }
+    for(const liner of liners)liner.visible=cut>.5
+    for(const {part,origin,offset,skin} of pieces){part.position.copy(origin).addScaledVector(offset,explode);part.visible=!(skin&&cut>=.999)}
+    const internalsVisible=cut>.001||explode>.015
     crank.visible=internalsVisible
     crank.rotation.z=-angle
     for(const c of cams){c.visible=internalsVisible;c.rotation.z=-angle*.5}
@@ -132,14 +148,14 @@ export function buildEngine(compact=false){
       piston.visible=rod.visible=internalsVisible
       valves.forEach(v=>v.visible=internalsVisible)
       if(!internalsVisible){flame.visible=false;continue}
-      const m=motion(angle,bank,i);piston.position.y=m.height+.35*explode
+      const m=motion(angle,bank,i);piston.position.y=m.height
       rod.position.x=m.lateral;rod.position.y=m.axial;rod.rotation.z=m.tilt
       valves.forEach((v,j)=>v.position.y=1.6-valveLift(m.cycle,j===0))
-      flame.visible=cut && m.cycle<1.22
+      flame.visible=cut>.5 && m.cycle<1.22
       if(flame.visible){const gap=Math.max(.015,1.57-m.height-.15);flame.position.y=1.57-gap/2;flame.scale.y=gap/.14}
     }
   }
-  update(0,0,false)
+  update(0,0,0)
   function dispose(){const mats=new Set<T.Material>();root.traverse(obj=>{if(obj instanceof T.Mesh){obj.geometry.dispose();mats.add(obj.material)}});mats.forEach(m=>m.dispose())}
   return {root,update,dispose}
 }
