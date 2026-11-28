@@ -47,12 +47,12 @@ export default function Page(){
   const animations=media.matches?[]:sections.slice(1).map(el=>gsap.fromTo(el.querySelector('h2'),{y:22,opacity:.45},{y:0,opacity:1,scrollTrigger:{trigger:el,start:'top 94%',end:'top 49%',scrub:true}}))
   location()
   let id=0,last=performance.now(),stamp=0
-  function tick(t:number){const dt=Math.min((t-last)/1000,.06);last=t
+  function tick(t:number){const elapsed=Math.max(0,(t-last)/1000),dt=Math.min(elapsed,.1);last=t
    if(!document.hidden){
     const gas=pedal.current?1:d.throttle
     const limit=gas>.985&&d.rpm>8250
     const target=d.running?800+7700*gas-(limit&&Math.floor(t/90)%2?180:0):0
-    d.rpm+=(target-d.rpm)*(1-Math.exp(-dt*(d.running?3:7)))
+    d.rpm+=(target-d.rpm)*(1-Math.exp(-elapsed*(d.running?3:7)))
     if(d.scene===4)d.angle=(d.angle+d.rpm/60*tau*dt)%(2*tau)
     else if(d.scene===3?d.playing:!d.reduced)d.angle=(d.angle+dt*(d.scene===3?2.4:1.65))%(2*tau)
     audio.current?.update(d.scene===4?d.rpm:800,sound.current&&(d.scene!==4||d.running)&&!(limit&&Math.floor(t/54)%3===0),gas)

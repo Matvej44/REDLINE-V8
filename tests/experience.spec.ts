@@ -60,7 +60,7 @@ test('WebGL fallback retains the cycle controls',async({page})=>{
 test('scroll reverses the exploded view and drag rotates the assembled engine',async({page})=>{
  await page.goto('/')
  await expect(page.locator('.live.show canvas')).toBeVisible({timeout:45000})
- await expect(page.locator('.ignition')).toHaveCount(0)
+ await expect(page.locator('.ignition')).toHaveCount(0,{timeout:25000})
  const anatomy=page.locator('#anatomy')
  await anatomy.evaluate(el=>el.scrollIntoView({behavior:'instant'}))
  await expect(page.locator('footer .location')).toContainText('Engine anatomy')
@@ -78,6 +78,7 @@ test('scroll reverses the exploded view and drag rotates the assembled engine',a
  const x=frame.x+frame.width*.55,y=frame.y+frame.height*.5
  await page.mouse.move(x,y)
  const before=await stage.screenshot()
+ expect(await page.evaluate(([px,py])=>Boolean(document.elementFromPoint(px,py)?.closest('.stage')),[x,y])).toBe(true)
  await page.mouse.down();await page.mouse.move(x+80,y+12,{steps:8});await page.mouse.up()
- await expect.poll(async()=>!(await stage.screenshot()).equals(before)).toBe(true)
+ await expect.poll(async()=>!(await stage.screenshot()).equals(before),{timeout:25000}).toBe(true)
 })

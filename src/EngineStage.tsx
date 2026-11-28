@@ -12,7 +12,7 @@ function Model({drive,ready}:{drive:RefObject<Drive>,ready:()=>void}){
   const small=useMemo(()=>matchMedia('(max-width:700px)').matches,[])
   const engine=useMemo(()=>buildEngine(small),[small])
   const rim=useRef<T.DirectionalLight>(null)
-  const counter=useRef(0), elapsed=useRef(0), yaw=useRef(0), scale=useRef(1)
+  const slowFrames=useRef(0),counter=useRef(0), elapsed=useRef(0), yaw=useRef(0), scale=useRef(1)
   useEffect(()=>{
     const room=new RoomEnvironment()
     const generator=new T.PMREMGenerator(gl);const env=generator.fromScene(room,.035)
@@ -38,7 +38,8 @@ function Model({drive,ready}:{drive:RefObject<Drive>,ready:()=>void}){
     engine.root.position.x=d.scene===4&&d.running&&!d.reduced?Math.sin(d.angle)*.016*(d.rpm/8500):0
     engine.update(d.angle,d.scene===2?d.spread:0,d.scene===3||(d.scene===6&&d.material===1))
     if(++counter.current===2)ready()
-    if(counter.current>30 && dt>.055 && counter.current%12===0)performance.regress()
+    slowFrames.current=dt>.055?slowFrames.current+1:0
+    if(slowFrames.current>=3){performance.regress();slowFrames.current=0}
   })
   return <><hemisphereLight intensity={1.4} color="#f2f5ff" groundColor="#3d1012"/><directionalLight position={[1,6,4]} intensity={3}/><directionalLight position={[-5,2,2]} color="#dee8ff" intensity={2.4}/><directionalLight ref={rim} position={[0,2,-4]} color="#ff2020" intensity={6}/><primitive object={engine.root}/><AdaptiveDpr/></>
 }
